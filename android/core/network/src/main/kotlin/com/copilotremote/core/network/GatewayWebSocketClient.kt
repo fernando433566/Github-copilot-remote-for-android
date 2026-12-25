@@ -21,6 +21,7 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
+import java.util.Locale
 
 enum class ConnectionState {
     DISCONNECTED,
@@ -79,7 +80,8 @@ class GatewayWebSocketClient(
                 scheduleReconnect()
                 return@launch
             } catch (e: Exception) {
-                _lastError.value = e.message ?: "No se pudo conectar al servidor"
+                val es = Locale.getDefault().language.equals("es", ignoreCase = true)
+                _lastError.value = e.message ?: if (es) "No se pudo conectar al servidor" else "Could not connect to server"
                 _connectionState.value = ConnectionState.DISCONNECTED
                 scheduleReconnect()
                 return@launch
@@ -124,9 +126,10 @@ class GatewayWebSocketClient(
                     override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                         stopKeepAlive()
                         if (response?.code == 403 || response?.code == 401) {
+                            val es = Locale.getDefault().language.equals("es", ignoreCase = true)
                             configStore.clearSessionToken()
                             _connectionState.value = ConnectionState.UNAUTHORIZED
-                            _lastError.value = "Token rechazado por el servidor (403)"
+                            _lastError.value = if (es) "Token rechazado por el servidor (403)" else "Token rejected by server (403)"
                         } else {
                             _connectionState.value = ConnectionState.DISCONNECTED
                             val msg = t.message.orEmpty()
@@ -140,7 +143,8 @@ class GatewayWebSocketClient(
                             // Do not spam a red error banner on expected mobile background socket drops;
                             // silently reconnect in the background instead.
                             if (!isTransientSocketDrop) {
-                                _lastError.value = msg.ifBlank { "Reconectando…" }
+                                val es = Locale.getDefault().language.equals("es", ignoreCase = true)
+                                _lastError.value = msg.ifBlank { if (es) "Reconectando…" else "Reconnecting…" }
                             }
                             if (!manuallyClosed) scheduleReconnect()
                         }

@@ -129,7 +129,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _chatState.update {
             it.copy(
                 sessionId = null,
-                sessionTitle = "Nueva sesión",
+                sessionTitle = "",
                 selectedCwd = targetCwd,
                 messages = emptyList(),
                 pendingPermission = null,
@@ -324,7 +324,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 _chatState.update {
                     it.copy(
                         sessionId = null,
-                        sessionTitle = "Nueva sesión",
+                        sessionTitle = "",
                         projects = resp.projects,
                         selectedCwd = resp.project.path,
                         messages = emptyList(),

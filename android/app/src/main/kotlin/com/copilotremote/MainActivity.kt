@@ -36,6 +36,8 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import com.copilotremote.core.designsystem.R as DsR
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -147,14 +149,14 @@ private fun CopilotRemoteApp(vm: MainViewModel = viewModel()) {
                         selected = currentRoute == Routes.SESSIONS,
                         onClick = { navController.navigate(Routes.SESSIONS) { launchSingleTop = true } },
                         icon = { Icon(Icons.Rounded.History, contentDescription = null) },
-                        label = { Text("Sesiones", fontSize = 11.sp) },
+                        label = { Text(stringResource(DsR.string.nav_sessions), fontSize = 11.sp) },
                         colors = itemColors,
                     )
                     NavigationBarItem(
                         selected = currentRoute == Routes.PROJECTS,
                         onClick = { navController.navigate(Routes.PROJECTS) { launchSingleTop = true } },
                         icon = { Icon(Icons.Rounded.Folder, contentDescription = null) },
-                        label = { Text("Proyectos", fontSize = 11.sp) },
+                        label = { Text(stringResource(DsR.string.nav_projects), fontSize = 11.sp) },
                         colors = itemColors,
                     )
                     NavigationBarItem(
@@ -164,7 +166,7 @@ private fun CopilotRemoteApp(vm: MainViewModel = viewModel()) {
                             if (mascot != null) {
                                 Image(
                                     bitmap = mascot,
-                                    contentDescription = "Copilot",
+                                    contentDescription = stringResource(DsR.string.nav_copilot),
                                     modifier = Modifier.size(22.dp),
                                     filterQuality = FilterQuality.None,
                                 )
@@ -172,14 +174,14 @@ private fun CopilotRemoteApp(vm: MainViewModel = viewModel()) {
                                 Icon(Icons.Rounded.History, contentDescription = null)
                             }
                         },
-                        label = { Text("Copilot", fontSize = 11.sp) },
+                        label = { Text(stringResource(DsR.string.nav_copilot), fontSize = 11.sp) },
                         colors = itemColors,
                     )
                     NavigationBarItem(
                         selected = currentRoute == Routes.SETTINGS,
                         onClick = { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
                         icon = { Icon(Icons.Rounded.Security, contentDescription = null) },
-                        label = { Text("Seguridad", fontSize = 11.sp) },
+                        label = { Text(stringResource(DsR.string.nav_security), fontSize = 11.sp) },
                         colors = itemColors,
                     )
                 }

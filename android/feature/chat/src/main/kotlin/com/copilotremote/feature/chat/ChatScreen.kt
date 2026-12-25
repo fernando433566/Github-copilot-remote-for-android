@@ -79,6 +79,8 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.copilotremote.core.designsystem.R as DsR
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -107,7 +109,7 @@ private enum class ActiveSheet { NONE, ACCOUNT, PROJECT, MODE, MODEL, PERMISSION
 
 data class ChatScreenState(
     val sessionId: String? = null,
-    val sessionTitle: String = "Nueva sesión",
+    val sessionTitle: String = "",
     val projectsRoot: String = "",
     val selectedCwd: String = "",
     val activeAccount: String = "",
@@ -173,8 +175,11 @@ fun ChatScreen(
         ?: "Agent"
     val modelLabel = modelOpt?.options?.firstOrNull { it.value == modelOpt.currentValue }?.name
         ?: "Auto"
-    val projectLabel = state.selectedCwd.trimEnd('/').substringAfterLast('/').ifBlank { "Proyecto" }
-    val accountLabel = state.activeAccount.ifBlank { "Cuenta" }
+    val defaultProjectLabel = stringResource(DsR.string.chat_pill_project)
+    val defaultAccountLabel = stringResource(DsR.string.chat_pill_account)
+    val projectLabel = state.selectedCwd.trimEnd('/').substringAfterLast('/').ifBlank { defaultProjectLabel }
+    val accountLabel = state.activeAccount.ifBlank { defaultAccountLabel }
+    val resolvedSessionTitle = state.sessionTitle.ifBlank { stringResource(DsR.string.sessions_new) }
 
     LaunchedEffect(state.messages.size, state.messages.lastOrNull()?.content?.length) {
         if (state.messages.isNotEmpty()) {
@@ -206,12 +211,12 @@ fun ChatScreen(
                 IconButton(onClick = onBackToSessions) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "Sesiones",
+                        contentDescription = stringResource(DsR.string.nav_sessions),
                         tint = CopilotColors.TextPrimary,
                     )
                 }
                 Text(
-                    text = state.sessionTitle,
+                    text = resolvedSessionTitle,
                     color = CopilotColors.TextPrimary,
                     fontSize = 19.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -233,7 +238,7 @@ fun ChatScreen(
                 IconButton(onClick = onOpenSettings) {
                     Icon(
                         imageVector = Icons.Rounded.Tune,
-                        contentDescription = "Ajustes",
+                        contentDescription = stringResource(DsR.string.nav_security),
                         tint = CopilotColors.TextSecondary,
                     )
                 }
@@ -305,20 +310,20 @@ fun ChatScreen(
             }
 
             // Floating slash-command palette when typing `/`
-            val slashSuggestions = remember(input, state.availableCommands) {
+            val builtinSlashCommands = listOf(
+                SlashCommand("compact", stringResource(DsR.string.cmd_compact_desc)),
+                SlashCommand("clear", stringResource(DsR.string.cmd_clear_desc)),
+                SlashCommand("plan", stringResource(DsR.string.cmd_plan_desc)),
+                SlashCommand("autopilot", stringResource(DsR.string.cmd_autopilot_desc)),
+                SlashCommand("agent", stringResource(DsR.string.cmd_agent_desc)),
+                SlashCommand("account", stringResource(DsR.string.cmd_account_desc), stringResource(DsR.string.cmd_account_hint)),
+                SlashCommand("help", stringResource(DsR.string.cmd_help_desc)),
+            )
+            val slashSuggestions = remember(input, state.availableCommands, builtinSlashCommands) {
                 if (!input.startsWith("/")) {
                     emptyList()
                 } else {
-                    val builtin = listOf(
-                        SlashCommand("compact", "Compactar el contexto de la conversación"),
-                        SlashCommand("clear", "Limpiar historial o iniciar sesión nueva"),
-                        SlashCommand("plan", "Cambiar a modo Plan"),
-                        SlashCommand("autopilot", "Cambiar a modo Autopilot"),
-                        SlashCommand("agent", "Cambiar a modo Agent"),
-                        SlashCommand("account", "Cambiar de cuenta GitHub", "<usuario>"),
-                        SlashCommand("help", "Mostrar comandos disponibles"),
-                    )
-                    val merged = (state.availableCommands + builtin).distinctBy { it.name.lowercase() }
+                    val merged = (state.availableCommands + builtinSlashCommands).distinctBy { it.name.lowercase() }
                     val q = input.removePrefix("/").substringBefore(" ").lowercase()
                     merged.filter { q.isEmpty() || it.name.lowercase().startsWith(q) }.take(6)
                 }
@@ -413,10 +418,10 @@ fun ChatScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
-                                Text(att.name ?: "Adjunto", color = CopilotColors.TextPrimary, fontSize = 12.sp)
+                                Text(att.name ?: stringResource(DsR.string.chat_attachment_default), color = CopilotColors.TextPrimary, fontSize = 12.sp)
                                 Icon(
                                     imageVector = Icons.Rounded.Close,
-                                    contentDescription = "Quitar",
+                                    contentDescription = stringResource(DsR.string.action_close),
                                     tint = CopilotColors.TextMuted,
                                     modifier = Modifier
                                         .size(14.dp)
@@ -454,7 +459,11 @@ fun ChatScreen(
                     ) {
                         if (input.isEmpty()) {
                             Text(
-                                text = if (state.isAgentRunning) "Escribe para redirigir al agente…" else "Pregunta cualquier cosa o describe una tarea",
+                                text = if (state.isAgentRunning) {
+                                    stringResource(DsR.string.chat_input_steer_placeholder)
+                                } else {
+                                    stringResource(DsR.string.chat_input_placeholder)
+                                },
                                 color = CopilotColors.TextMuted,
                                 fontSize = 15.5.sp,
                             )
@@ -486,7 +495,7 @@ fun ChatScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Add,
-                                contentDescription = "Adjuntar imagen",
+                                contentDescription = stringResource(DsR.string.chat_attach_image),
                                 tint = CopilotColors.TextSecondary,
                             )
                         }
@@ -509,7 +518,7 @@ fun ChatScreen(
                             }
                             Icon(
                                 imageVector = Icons.Rounded.Shield,
-                                contentDescription = "Permisos",
+                                contentDescription = stringResource(DsR.string.chat_permissions),
                                 tint = permColor,
                                 modifier = Modifier.size(20.dp),
                             )
@@ -530,7 +539,7 @@ fun ChatScreen(
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = Icons.Rounded.Stop,
-                                        contentDescription = "Detener",
+                                        contentDescription = stringResource(DsR.string.chat_stop),
                                         tint = CopilotColors.AccentRed,
                                         modifier = Modifier.size(20.dp),
                                     )
@@ -563,7 +572,11 @@ fun ChatScreen(
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = if (state.isAgentRunning) Icons.Rounded.Bolt else Icons.Rounded.ArrowUpward,
-                                        contentDescription = if (state.isAgentRunning) "Redirigir" else "Enviar",
+                                        contentDescription = if (state.isAgentRunning) {
+                                            stringResource(DsR.string.chat_steer)
+                                        } else {
+                                            stringResource(DsR.string.chat_send)
+                                        },
                                         tint = if (canSend) CopilotColors.Obsidian else CopilotColors.TextMuted,
                                         modifier = Modifier.size(20.dp),
                                     )
@@ -591,7 +604,7 @@ fun ChatScreen(
             ) {
                 when (activeSheet) {
                     ActiveSheet.ACCOUNT -> {
-                        SheetTitle("Cambiar cuenta de GitHub en esta sesión")
+                        SheetTitle(stringResource(DsR.string.chat_sheet_account))
                         state.accounts.forEach { acc ->
                             val selected = acc.login == state.activeAccount
                             ListItem(
@@ -616,12 +629,13 @@ fun ChatScreen(
                         }
                     }
                     ActiveSheet.PROJECT -> {
-                        val rootFolderLabel = state.projectsRoot.trimEnd('/').substringAfterLast('/').ifBlank { "ruta fijada" }
-                        SheetTitle("Seleccionar proyecto")
+                        val rootFallback = stringResource(DsR.string.chat_sheet_root_fallback)
+                        val rootFolderLabel = state.projectsRoot.trimEnd('/').substringAfterLast('/').ifBlank { rootFallback }
+                        SheetTitle(stringResource(DsR.string.chat_sheet_project))
                         ListItem(
                             headlineContent = {
                                 Text(
-                                    "Nuevo proyecto en $rootFolderLabel",
+                                    stringResource(DsR.string.chat_sheet_new_project_in, rootFolderLabel),
                                     color = CopilotColors.AccentMint,
                                     fontWeight = FontWeight.SemiBold,
                                 )
@@ -675,7 +689,7 @@ fun ChatScreen(
                         }
                     }
                     ActiveSheet.MODE -> {
-                        SheetTitle("Modo del agente")
+                        SheetTitle(stringResource(DsR.string.chat_sheet_mode))
                         val choices = modeOpt?.options.orEmpty()
                         choices.forEach { c ->
                             val selected = c.value == modeOpt?.currentValue
@@ -694,14 +708,14 @@ fun ChatScreen(
                         }
                         if (choices.isEmpty()) {
                             Text(
-                                text = "Inicia o carga una sesión para ver los modos disponibles.",
+                                text = stringResource(DsR.string.chat_sheet_mode_empty),
                                 color = CopilotColors.TextMuted,
                                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
                             )
                         }
                     }
                     ActiveSheet.MODEL -> {
-                        SheetTitle("Modelo de Copilot")
+                        SheetTitle(stringResource(DsR.string.chat_sheet_model))
                         val choices = modelOpt?.options.orEmpty()
                         choices.forEach { c ->
                             val selected = c.value == modelOpt?.currentValue
@@ -727,14 +741,14 @@ fun ChatScreen(
                         }
                         if (choices.isEmpty()) {
                             Text(
-                                text = "El servidor enviará los modelos al abrir la sesión.",
+                                text = stringResource(DsR.string.chat_sheet_model_empty),
                                 color = CopilotColors.TextMuted,
                                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
                             )
                         }
                     }
                     ActiveSheet.PERMISSIONS -> {
-                        SheetTitle("Permisos de herramientas")
+                        SheetTitle(stringResource(DsR.string.chat_sheet_permissions))
                         val choices = permOpt?.options.orEmpty()
                         choices.forEach { c ->
                             val selected = c.value == permOpt?.currentValue
@@ -753,7 +767,7 @@ fun ChatScreen(
                         }
                         if (choices.isEmpty()) {
                             Text(
-                                text = "Abre una sesión para ajustar permisos.",
+                                text = stringResource(DsR.string.chat_sheet_permissions_empty),
                                 color = CopilotColors.TextMuted,
                                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
                             )
@@ -769,16 +783,16 @@ fun ChatScreen(
         val previewPath = if (state.projectsRoot.isBlank()) {
             newProjectName.trim()
         } else {
-            "${state.projectsRoot.trimEnd('/')}/${newProjectName.trim().ifBlank { "<nombre>" }}"
+            "${state.projectsRoot.trimEnd('/')}/${newProjectName.trim().ifBlank { "<name>" }}"
         }
         AlertDialog(
             onDismissRequest = { showNewProjectDialog = false },
             containerColor = CopilotColors.SurfaceDark,
-            title = { Text("Nuevo proyecto", color = CopilotColors.TextPrimary) },
+            title = { Text(stringResource(DsR.string.projects_new_title), color = CopilotColors.TextPrimary) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "Se creará dentro de tu ruta de proyectos:",
+                        stringResource(DsR.string.projects_new_desc),
                         color = CopilotColors.TextSecondary,
                         fontSize = 13.sp,
                     )
@@ -786,7 +800,7 @@ fun ChatScreen(
                         value = newProjectName,
                         onValueChange = { newProjectName = it },
                         singleLine = true,
-                        placeholder = { Text("mi-nuevo-proyecto") },
+                        placeholder = { Text(stringResource(DsR.string.projects_new_placeholder)) },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = CopilotColors.ComposerGlowGreen,
                             unfocusedBorderColor = CopilotColors.BorderSubtle,
@@ -815,11 +829,11 @@ fun ChatScreen(
                         containerColor = CopilotColors.ComposerGlowGreen,
                         contentColor = Color.White,
                     ),
-                ) { Text("Crear y abrir") }
+                ) { Text(stringResource(DsR.string.projects_create_and_open)) }
             },
             dismissButton = {
                 TextButton(onClick = { showNewProjectDialog = false }) {
-                    Text("Cancelar", color = CopilotColors.TextSecondary)
+                    Text(stringResource(DsR.string.action_cancel), color = CopilotColors.TextSecondary)
                 }
             },
         )
@@ -839,12 +853,15 @@ private fun SheetTitle(text: String) {
 
 @Composable
 private fun HeroEmptyState(mascot: ImageBitmap?, activeAccount: String) {
-    val greeting = remember(activeAccount) {
+    val morning = stringResource(DsR.string.greeting_morning)
+    val afternoon = stringResource(DsR.string.greeting_afternoon)
+    val evening = stringResource(DsR.string.greeting_evening)
+    val greeting = remember(activeAccount, morning, afternoon, evening) {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         val base = when {
-            hour in 6..12 -> "Buenos días"
-            hour in 13..20 -> "Buenas tardes"
-            else -> "Buenas noches"
+            hour in 6..12 -> morning
+            hour in 13..20 -> afternoon
+            else -> evening
         }
         if (activeAccount.isNotBlank()) "$base, $activeAccount" else base
     }
@@ -876,7 +893,7 @@ private fun HeroEmptyState(mascot: ImageBitmap?, activeAccount: String) {
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = "¿En qué trabajamos?",
+                text = stringResource(DsR.string.chat_hero_subtitle),
                 color = CopilotColors.TextSecondary,
                 fontSize = 15.sp,
                 lineHeight = 22.sp,
@@ -908,7 +925,7 @@ private fun ChatBubble(message: ChatMessage) {
                 Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "Razonamiento",
+                            text = stringResource(DsR.string.chat_reasoning),
                             color = CopilotColors.TextMuted,
                             fontSize = 12.sp,
                             modifier = Modifier.weight(1f),

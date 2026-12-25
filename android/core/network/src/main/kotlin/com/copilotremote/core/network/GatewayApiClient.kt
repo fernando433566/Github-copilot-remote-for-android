@@ -26,6 +26,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 class GatewayApiException(
@@ -52,18 +53,27 @@ class GatewayApiClient(
 
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
 
+    private fun isSpanish(): Boolean = Locale.getDefault().language.equals("es", ignoreCase = true)
+
     private fun validateUrl(raw: String): HttpUrl {
+        val es = isSpanish()
         val base = GatewayConfigStore.normalizeBaseUrl(raw)
-        require(base.isNotBlank()) { "Introduce la URL de tu túnel Cloudflare" }
+        require(base.isNotBlank()) {
+            if (es) "Introduce la URL de tu túnel Cloudflare" else "Enter your Cloudflare Tunnel URL"
+        }
         val parsed = base.toHttpUrlOrNull()
-            ?: throw GatewayApiException(statusCode = 0, message = "URL inválida.")
+            ?: throw GatewayApiException(statusCode = 0, message = if (es) "URL inválida." else "Invalid URL.")
         val isHttps = parsed.scheme == "https"
         val isLocalDev = parsed.scheme == "http" &&
             parsed.host in setOf("127.0.0.1", "10.0.2.2", "localhost")
         if (!isHttps && !isLocalDev) {
             throw GatewayApiException(
                 statusCode = 0,
-                message = "Por seguridad, usa HTTPS (tu URL de Cloudflare Tunnel).",
+                message = if (es) {
+                    "Por seguridad, usa HTTPS (tu URL de Cloudflare Tunnel)."
+                } else {
+                    "For security, use HTTPS (your Cloudflare Tunnel URL)."
+                },
             )
         }
         return parsed
@@ -245,10 +255,19 @@ class GatewayApiClient(
         httpClient.newCall(req).execute().use { resp ->
             val raw = resp.body?.string().orEmpty()
             if (!resp.isSuccessful) {
+                val es = isSpanish()
                 val msg = when (resp.code) {
-                    403 -> "Acceso denegado (403): dispositivo no autorizado o código inválido/caducado."
-                    429 -> "Demasiados intentos (429): espera un minuto."
-                    else -> "Error HTTP ${resp.code}: ${raw.ifBlank { resp.message }}"
+                    403 -> if (es) {
+                        "Acceso denegado (403): dispositivo no autorizado o código inválido/caducado."
+                    } else {
+                        "Access denied (403): unauthorized device or invalid/expired code."
+                    }
+                    429 -> if (es) {
+                        "Demasiados intentos (429): espera un minuto."
+                    } else {
+                        "Too many attempts (429): wait a minute."
+                    }
+                    else -> "HTTP ${resp.code}: ${raw.ifBlank { resp.message }}"
                 }
                 throw GatewayApiException(resp.code, msg)
             }

@@ -53,6 +53,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -204,7 +205,7 @@ fun ToolCallCard(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (!item.input.isNullOrBlank()) {
-                        Text("Comando / entrada", color = CopilotColors.TextMuted, fontSize = 11.sp)
+                        Text(stringResource(R.string.tool_input_label), color = CopilotColors.TextMuted, fontSize = 11.sp)
                         SelectionContainer {
                             Text(
                                 text = item.input!!,
@@ -215,7 +216,7 @@ fun ToolCallCard(
                         }
                     }
                     if (!item.output.isNullOrBlank()) {
-                        Text("Salida", color = CopilotColors.TextMuted, fontSize = 11.sp)
+                        Text(stringResource(R.string.tool_output_label), color = CopilotColors.TextMuted, fontSize = 11.sp)
                         SelectionContainer {
                             Text(
                                 text = item.output!!,
@@ -258,7 +259,11 @@ fun PermissionDialogCard(
                     modifier = Modifier.size(18.dp),
                 )
                 Text(
-                    text = if (request.readOnly) "Permiso (solo lectura)" else "Aprobación requerida",
+                    text = if (request.readOnly) {
+                        stringResource(R.string.perm_read_only_title)
+                    } else {
+                        stringResource(R.string.perm_approval_title)
+                    },
                     color = CopilotColors.AccentAmber,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -289,7 +294,7 @@ fun PermissionDialogCard(
                     modifier = Modifier.weight(1f),
                     border = BorderStroke(1.dp, CopilotColors.AccentRed.copy(alpha = 0.6f)),
                 ) {
-                    Text("Denegar", color = CopilotColors.AccentRed)
+                    Text(stringResource(R.string.perm_deny), color = CopilotColors.AccentRed)
                 }
                 val allowOpt = request.options.firstOrNull { it.kind.contains("allow") }
                     ?: request.options.firstOrNull()
@@ -301,7 +306,7 @@ fun PermissionDialogCard(
                         contentColor = Color.White,
                     ),
                 ) {
-                    Text(allowOpt?.name ?: "Permitir")
+                    Text(allowOpt?.name ?: stringResource(R.string.perm_allow))
                 }
             }
         }
@@ -326,7 +331,7 @@ fun ElicitationFormCard(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = "Copilot pregunta",
+                text = stringResource(R.string.elicitation_title),
                 color = CopilotColors.AccentBlue,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -335,7 +340,7 @@ fun ElicitationFormCard(
             OutlinedTextField(
                 value = answer,
                 onValueChange = { answer = it },
-                placeholder = { Text("Escribe tu respuesta…") },
+                placeholder = { Text(stringResource(R.string.elicitation_placeholder)) },
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = CopilotColors.AccentBlue,
@@ -349,14 +354,14 @@ fun ElicitationFormCard(
                     onClick = { onRespond("decline", null) },
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("Omitir", color = CopilotColors.TextSecondary)
+                    Text(stringResource(R.string.elicitation_skip), color = CopilotColors.TextSecondary)
                 }
                 Button(
                     onClick = { onRespond("accept", answer) },
                     enabled = answer.isNotBlank(),
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("Responder")
+                    Text(stringResource(R.string.elicitation_submit))
                 }
             }
         }
@@ -411,7 +416,7 @@ fun MarkdownText(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.ContentCopy,
-                                        contentDescription = "Copiar código",
+                                        contentDescription = stringResource(R.string.code_copy),
                                         tint = CopilotColors.TextSecondary,
                                         modifier = Modifier.size(14.dp),
                                     )

@@ -44,6 +44,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.copilotremote.core.designsystem.R as DsR
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -87,7 +89,7 @@ fun SessionsScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = "Sesiones",
+                    text = stringResource(DsR.string.sessions_title),
                     color = CopilotColors.TextPrimary,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -95,7 +97,7 @@ fun SessionsScreen(
                 IconButton(onClick = onRefresh, enabled = !isRefreshing) {
                     Icon(
                         imageVector = Icons.Rounded.Refresh,
-                        contentDescription = "Actualizar",
+                        contentDescription = stringResource(DsR.string.action_refresh),
                         tint = CopilotColors.TextSecondary,
                     )
                 }
@@ -104,7 +106,7 @@ fun SessionsScreen(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Buscar sesiones o proyectos…") },
+                placeholder = { Text(stringResource(DsR.string.sessions_search_placeholder)) },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 singleLine = true,
                 modifier = Modifier
@@ -139,7 +141,11 @@ fun SessionsScreen(
                             modifier = Modifier.size(36.dp),
                         )
                         Text(
-                            text = if (sessions.isEmpty()) "No hay sesiones todavía" else "Sin coincidencias",
+                            text = if (sessions.isEmpty()) {
+                                stringResource(DsR.string.sessions_empty)
+                            } else {
+                                stringResource(DsR.string.sessions_no_matches)
+                            },
                             color = CopilotColors.TextSecondary,
                             fontSize = 14.sp,
                         )
@@ -188,7 +194,7 @@ fun SessionsScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.DeleteOutline,
-                                            contentDescription = "Eliminar sesión",
+                                            contentDescription = stringResource(DsR.string.sessions_delete_title),
                                             tint = CopilotColors.TextMuted,
                                             modifier = Modifier.size(18.dp),
                                         )
@@ -234,7 +240,7 @@ fun SessionsScreen(
                 .align(Alignment.BottomEnd)
                 .padding(18.dp),
         ) {
-            Icon(Icons.Rounded.Add, contentDescription = "Nueva sesión")
+            Icon(Icons.Rounded.Add, contentDescription = stringResource(DsR.string.sessions_new))
         }
     }
 
@@ -243,10 +249,10 @@ fun SessionsScreen(
         AlertDialog(
             onDismissRequest = { sessionToDelete = null },
             containerColor = CopilotColors.SurfaceDark,
-            title = { Text("Eliminar sesión", color = CopilotColors.TextPrimary) },
+            title = { Text(stringResource(DsR.string.sessions_delete_title), color = CopilotColors.TextPrimary) },
             text = {
                 Text(
-                    "¿Seguro que quieres eliminar \"${target.title}\"? Se borrará del servidor de forma permanente.",
+                    stringResource(DsR.string.sessions_delete_confirm, target.title),
                     color = CopilotColors.TextSecondary,
                     fontSize = 13.5.sp,
                 )
@@ -261,11 +267,11 @@ fun SessionsScreen(
                         containerColor = CopilotColors.AccentRed,
                         contentColor = androidx.compose.ui.graphics.Color.White,
                     ),
-                ) { Text("Eliminar") }
+                ) { Text(stringResource(DsR.string.action_delete)) }
             },
             dismissButton = {
                 TextButton(onClick = { sessionToDelete = null }) {
-                    Text("Cancelar", color = CopilotColors.TextSecondary)
+                    Text(stringResource(DsR.string.action_cancel), color = CopilotColors.TextSecondary)
                 }
             },
         )
@@ -293,7 +299,7 @@ fun ProjectsScreen(
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             Text(
-                text = "Proyectos",
+                text = stringResource(DsR.string.projects_title),
                 color = CopilotColors.TextPrimary,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -322,13 +328,13 @@ fun ProjectsScreen(
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Ruta de proyectos",
+                            text = stringResource(DsR.string.projects_root_label),
                             color = CopilotColors.TextSecondary,
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.Medium,
                         )
                         Text(
-                            text = projectsRoot.ifBlank { "Sin configurar" },
+                            text = projectsRoot.ifBlank { stringResource(DsR.string.projects_root_unset) },
                             color = CopilotColors.TextPrimary,
                             fontSize = 12.sp,
                             fontFamily = FontFamily.Monospace,
@@ -344,13 +350,13 @@ fun ProjectsScreen(
                     ) {
                         Icon(Icons.Rounded.Edit, contentDescription = null, tint = CopilotColors.AccentBlue, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.size(4.dp))
-                        Text("Editar", color = CopilotColors.AccentBlue, fontSize = 13.sp)
+                        Text(stringResource(DsR.string.action_edit), color = CopilotColors.AccentBlue, fontSize = 13.sp)
                     }
                 }
             }
 
             Text(
-                text = "Toca una carpeta para iniciar sesión ahí o pulsa + para crear un proyecto en la ruta fijada.",
+                text = stringResource(DsR.string.projects_hint),
                 color = CopilotColors.TextSecondary,
                 fontSize = 12.5.sp,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
@@ -358,7 +364,7 @@ fun ProjectsScreen(
 
             if (projects.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Sin proyectos detectados aún", color = CopilotColors.TextMuted)
+                    Text(stringResource(DsR.string.projects_empty), color = CopilotColors.TextMuted)
                 }
             } else {
                 LazyColumn(
@@ -423,7 +429,7 @@ fun ProjectsScreen(
                 .align(Alignment.BottomEnd)
                 .padding(18.dp),
         ) {
-            Icon(Icons.Rounded.Add, contentDescription = "Nuevo proyecto")
+            Icon(Icons.Rounded.Add, contentDescription = stringResource(DsR.string.projects_new_title))
         }
     }
 
@@ -431,11 +437,11 @@ fun ProjectsScreen(
         AlertDialog(
             onDismissRequest = { showEditRootDialog = false },
             containerColor = CopilotColors.SurfaceDark,
-            title = { Text("Ruta de proyectos", color = CopilotColors.TextPrimary) },
+            title = { Text(stringResource(DsR.string.projects_root_label), color = CopilotColors.TextPrimary) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "Carpeta base en tu servidor donde se guardarán los nuevos proyectos:",
+                        stringResource(DsR.string.projects_edit_root_desc),
                         color = CopilotColors.TextSecondary,
                         fontSize = 13.sp,
                     )
@@ -462,10 +468,12 @@ fun ProjectsScreen(
                         showEditRootDialog = false
                     },
                     enabled = rootDraft.isNotBlank(),
-                ) { Text("Guardar") }
+                ) { Text(stringResource(DsR.string.action_save)) }
             },
             dismissButton = {
-                TextButton(onClick = { showEditRootDialog = false }) { Text("Cancelar", color = CopilotColors.TextSecondary) }
+                TextButton(onClick = { showEditRootDialog = false }) {
+                    Text(stringResource(DsR.string.action_cancel), color = CopilotColors.TextSecondary)
+                }
             },
         )
     }
@@ -474,16 +482,16 @@ fun ProjectsScreen(
         val previewPath = if (projectsRoot.isBlank()) {
             newProjectName.trim()
         } else {
-            "${projectsRoot.trimEnd('/')}/${newProjectName.trim().ifBlank { "<nombre>" }}"
+            "${projectsRoot.trimEnd('/')}/${newProjectName.trim().ifBlank { "<name>" }}"
         }
         AlertDialog(
             onDismissRequest = { showCreateProjectDialog = false },
             containerColor = CopilotColors.SurfaceDark,
-            title = { Text("Nuevo proyecto", color = CopilotColors.TextPrimary) },
+            title = { Text(stringResource(DsR.string.projects_new_title), color = CopilotColors.TextPrimary) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "Se creará automáticamente dentro de tu ruta de proyectos:",
+                        stringResource(DsR.string.projects_new_desc),
                         color = CopilotColors.TextSecondary,
                         fontSize = 13.sp,
                     )
@@ -491,7 +499,7 @@ fun ProjectsScreen(
                         value = newProjectName,
                         onValueChange = { newProjectName = it },
                         singleLine = true,
-                        placeholder = { Text("mi-nuevo-proyecto") },
+                        placeholder = { Text(stringResource(DsR.string.projects_new_placeholder)) },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = CopilotColors.ComposerGlowGreen,
                             unfocusedBorderColor = CopilotColors.BorderSubtle,
@@ -520,10 +528,12 @@ fun ProjectsScreen(
                         containerColor = CopilotColors.ComposerGlowGreen,
                         contentColor = androidx.compose.ui.graphics.Color.White,
                     ),
-                ) { Text("Crear y abrir") }
+                ) { Text(stringResource(DsR.string.projects_create_and_open)) }
             },
             dismissButton = {
-                TextButton(onClick = { showCreateProjectDialog = false }) { Text("Cancelar", color = CopilotColors.TextSecondary) }
+                TextButton(onClick = { showCreateProjectDialog = false }) {
+                    Text(stringResource(DsR.string.action_cancel), color = CopilotColors.TextSecondary)
+                }
             },
         )
     }

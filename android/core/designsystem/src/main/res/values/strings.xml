@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation -->
+    <string name="nav_sessions">Sessions</string>
+    <string name="nav_projects">Projects</string>
+    <string name="nav_copilot">Copilot</string>
+    <string name="nav_security">Security</string>
+
+    <!-- Common -->
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_close">Close</string>
+    <string name="action_copy">Copy</string>
+
+    <!-- Pairing & Security -->
+    <string name="pairing_title_setup">Link Github Copilot</string>
+    <string name="pairing_title_settings">Security &amp; Connection</string>
+    <string name="pairing_subtitle">Exclusive access protected by hardware ECDSA P-256 key</string>
+    <string name="status_connected">Connected</string>
+    <string name="status_connecting">Connecting</string>
+    <string name="status_denied">403 Denied</string>
+    <string name="status_disconnected">Disconnected</string>
+    <string name="label_device_id">Device ID</string>
+    <string name="label_fingerprint">SHA-256 Fingerprint</string>
+    <string name="ssh_pair_hint">Generate a one-time code on your server via SSH:</string>
+    <string name="label_tunnel_url">Cloudflare Tunnel URL (HTTPS)</string>
+    <string name="label_pairing_code">One-time pairing code</string>
+    <string name="label_pairing_code_optional">New code (only if re-linking)</string>
+    <string name="label_device_name">Device name</string>
+    <string name="btn_link_device">Link this device</string>
+    <string name="btn_save_reconnect">Save &amp; reconnect</string>
+    <string name="msg_paired_ok">Device linked and authenticated successfully.</string>
+    <string name="msg_url_updated">URL updated and hardware key verified.</string>
+    <string name="msg_enter_pairing_code">Enter the pairing code generated via SSH.</string>
+    <string name="msg_pairing_error">Pairing failed</string>
+    <string name="label_projects_root_server">Projects root on server</string>
+    <string name="btn_save_projects_root">Save projects root</string>
+    <string name="msg_saving_projects_root">Saving projects root…</string>
+    <string name="btn_test_ws">Test WebSocket connection</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_projects_title">Projects folder</string>
+    <string name="onboarding_projects_subtitle">Choose the base directory on your server where your projects live. New projects will be created directly inside it.</string>
+    <string name="label_default_projects_root">Default projects path</string>
+    <string name="label_detected_folders">Detected folders on server:</string>
+    <string name="btn_save_and_start">Save &amp; start</string>
+
+    <!-- Sessions & Projects -->
+    <string name="sessions_title">Sessions</string>
+    <string name="sessions_search_placeholder">Search sessions or projects…</string>
+    <string name="sessions_empty">No sessions yet</string>
+    <string name="sessions_no_matches">No matches</string>
+    <string name="sessions_new">New session</string>
+    <string name="sessions_delete_title">Delete session</string>
+    <string name="sessions_delete_confirm">Are you sure you want to delete \"%1$s\"? It will be permanently removed from the server.</string>
+
+    <string name="projects_title">Projects</string>
+    <string name="projects_root_label">Projects root</string>
+    <string name="projects_root_unset">Not configured</string>
+    <string name="projects_hint">Tap a folder to start a session there, or tap + to create a new project in your configured root.</string>
+    <string name="projects_empty">No projects detected yet</string>
+    <string name="projects_edit_root_desc">Base directory on your server where new projects will be created:</string>
+    <string name="projects_new_title">New project</string>
+    <string name="projects_new_desc">Will be created automatically inside your projects root:</string>
+    <string name="projects_new_placeholder">my-new-project</string>
+    <string name="projects_create_and_open">Create &amp; open</string>
+
+    <!-- Chat -->
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="chat_hero_subtitle">What should we work on?</string>
+    <string name="chat_input_placeholder">Ask anything or describe a task</string>
+    <string name="chat_input_steer_placeholder">Type to steer the agent…</string>
+    <string name="chat_pill_project">Project</string>
+    <string name="chat_pill_account">Account</string>
+    <string name="chat_attach_image">Attach image</string>
+    <string name="chat_attachment_default">Attachment</string>
+    <string name="chat_permissions">Permissions</string>
+    <string name="chat_stop">Stop</string>
+    <string name="chat_steer">Steer</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_reasoning">Reasoning</string>
+    <string name="chat_sheet_account">Switch GitHub account in this session</string>
+    <string name="chat_sheet_project">Select project</string>
+    <string name="chat_sheet_new_project_in">New project in %1$s</string>
+    <string name="chat_sheet_root_fallback">configured root</string>
+    <string name="chat_sheet_mode">Agent mode</string>
+    <string name="chat_sheet_mode_empty">Start or load a session to see available modes.</string>
+    <string name="chat_sheet_model">Copilot model</string>
+    <string name="chat_sheet_model_empty">The server will send available models when the session opens.</string>
+    <string name="chat_sheet_permissions">Tool permissions</string>
+    <string name="chat_sheet_permissions_empty">Open a session to adjust permissions.</string>
+
+    <!-- Built-in slash command descriptions -->
+    <string name="cmd_compact_desc">Compact conversation context</string>
+    <string name="cmd_clear_desc">Clear history or start a new session</string>
+    <string name="cmd_plan_desc">Switch to Plan mode</string>
+    <string name="cmd_autopilot_desc">Switch to Autopilot mode</string>
+    <string name="cmd_agent_desc">Switch to Agent mode</string>
+    <string name="cmd_account_desc">Switch GitHub account</string>
+    <string name="cmd_account_hint">&lt;username&gt;</string>
+    <string name="cmd_help_desc">Show available commands</string>
+
+    <!-- Components (Tool calls, Permissions, Elicitation) -->
+    <string name="tool_input_label">Command / input</string>
+    <string name="tool_output_label">Output</string>
+    <string name="perm_read_only_title">Permission (read-only)</string>
+    <string name="perm_approval_title">Approval required</string>
+    <string name="perm_deny">Deny</string>
+    <string name="perm_allow">Allow</string>
+    <string name="elicitation_title">Copilot asks</string>
+    <string name="elicitation_placeholder">Write your answer…</string>
+    <string name="elicitation_skip">Skip</string>
+    <string name="elicitation_submit">Reply</string>
+    <string name="code_copy">Copy code</string>
+</resources>

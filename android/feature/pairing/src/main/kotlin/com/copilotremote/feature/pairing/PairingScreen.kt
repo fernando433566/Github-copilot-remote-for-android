@@ -51,6 +51,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.res.stringResource
+import com.copilotremote.core.designsystem.R as DsR
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -120,13 +122,17 @@ fun PairingScreen(
                     )
                 }
                 Text(
-                    text = if (isSettingsMode) "Seguridad y Conexión" else "Vincular Github Copilot",
+                    text = if (isSettingsMode) {
+                        stringResource(DsR.string.pairing_title_settings)
+                    } else {
+                        stringResource(DsR.string.pairing_title_setup)
+                    },
                     color = CopilotColors.TextPrimary,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = "Acceso exclusivo protegido por clave ECDSA P-256 en hardware",
+                    text = stringResource(DsR.string.pairing_subtitle),
                     color = CopilotColors.TextSecondary,
                     fontSize = 13.5.sp,
                 )
@@ -162,10 +168,10 @@ fun PairingScreen(
                         )
                         if (isSettingsMode) {
                             val (dotColor, label) = when (connectionState) {
-                                ConnectionState.CONNECTED -> CopilotColors.AccentMint to "Conectado"
-                                ConnectionState.CONNECTING, ConnectionState.AUTHENTICATING -> CopilotColors.AccentAmber to "Conectando"
-                                ConnectionState.UNAUTHORIZED -> CopilotColors.AccentRed to "403 Denegado"
-                                ConnectionState.DISCONNECTED -> CopilotColors.TextMuted to "Desconectado"
+                                ConnectionState.CONNECTED -> CopilotColors.AccentMint to stringResource(DsR.string.status_connected)
+                                ConnectionState.CONNECTING, ConnectionState.AUTHENTICATING -> CopilotColors.AccentAmber to stringResource(DsR.string.status_connecting)
+                                ConnectionState.UNAUTHORIZED -> CopilotColors.AccentRed to stringResource(DsR.string.status_denied)
+                                ConnectionState.DISCONNECTED -> CopilotColors.TextMuted to stringResource(DsR.string.status_disconnected)
                             }
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -179,7 +185,7 @@ fun PairingScreen(
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Device ID", color = CopilotColors.TextMuted, fontSize = 11.sp)
+                            Text(stringResource(DsR.string.label_device_id), color = CopilotColors.TextMuted, fontSize = 11.sp)
                             Text(
                                 text = identity.deviceId,
                                 color = CopilotColors.TextPrimary,
@@ -190,7 +196,7 @@ fun PairingScreen(
                         IconButton(onClick = { clipboard.setText(AnnotatedString(identity.deviceId)) }) {
                             Icon(
                                 Icons.Rounded.ContentCopy,
-                                contentDescription = "Copiar Device ID",
+                                contentDescription = stringResource(DsR.string.action_copy),
                                 tint = CopilotColors.TextSecondary,
                                 modifier = Modifier.size(18.dp),
                             )
@@ -199,7 +205,7 @@ fun PairingScreen(
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("SHA-256 Fingerprint", color = CopilotColors.TextMuted, fontSize = 11.sp)
+                            Text(stringResource(DsR.string.label_fingerprint), color = CopilotColors.TextMuted, fontSize = 11.sp)
                             Text(
                                 text = identity.fingerprintSha256.take(32) + "…",
                                 color = CopilotColors.TextSecondary,
@@ -210,7 +216,7 @@ fun PairingScreen(
                         IconButton(onClick = { clipboard.setText(AnnotatedString(identity.fingerprintSha256)) }) {
                             Icon(
                                 Icons.Rounded.ContentCopy,
-                                contentDescription = "Copiar huella",
+                                contentDescription = stringResource(DsR.string.action_copy),
                                 tint = CopilotColors.TextSecondary,
                                 modifier = Modifier.size(18.dp),
                             )
@@ -231,7 +237,7 @@ fun PairingScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = "Obtén un código único en tu servidor por SSH:",
+                        text = stringResource(DsR.string.ssh_pair_hint),
                         color = CopilotColors.TextSecondary,
                         fontSize = 12.sp,
                     )
@@ -256,7 +262,7 @@ fun PairingScreen(
             OutlinedTextField(
                 value = baseUrl,
                 onValueChange = { baseUrl = it },
-                label = { Text("URL de Cloudflare Tunnel (HTTPS)") },
+                label = { Text(stringResource(DsR.string.label_tunnel_url)) },
                 placeholder = { Text("https://copilot.example.com") },
                 leadingIcon = { Icon(Icons.Rounded.Link, contentDescription = null) },
                 singleLine = true,
@@ -268,7 +274,15 @@ fun PairingScreen(
             OutlinedTextField(
                 value = pairingCode,
                 onValueChange = { pairingCode = it.uppercase() },
-                label = { Text(if (isSettingsMode) "Nuevo código (solo si re-vinculas)" else "Código de vinculación único") },
+                label = {
+                    Text(
+                        if (isSettingsMode) {
+                            stringResource(DsR.string.label_pairing_code_optional)
+                        } else {
+                            stringResource(DsR.string.label_pairing_code)
+                        },
+                    )
+                },
                 placeholder = { Text("XXXX-XXXX-XXXX-XXXX") },
                 leadingIcon = { Icon(Icons.Rounded.Key, contentDescription = null) },
                 singleLine = true,
@@ -280,7 +294,7 @@ fun PairingScreen(
             OutlinedTextField(
                 value = deviceName,
                 onValueChange = { deviceName = it },
-                label = { Text("Nombre de este móvil") },
+                label = { Text(stringResource(DsR.string.label_device_name)) },
                 leadingIcon = { Icon(Icons.Rounded.PhoneAndroid, contentDescription = null) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -304,6 +318,12 @@ fun PairingScreen(
                 }
             }
 
+            val msgPairedOk = stringResource(DsR.string.msg_paired_ok)
+            val msgUrlUpdated = stringResource(DsR.string.msg_url_updated)
+            val msgEnterCode = stringResource(DsR.string.msg_enter_pairing_code)
+            val msgPairError = stringResource(DsR.string.msg_pairing_error)
+            val msgSavingRoot = stringResource(DsR.string.msg_saving_projects_root)
+
             Button(
                 onClick = {
                     scope.launch {
@@ -314,21 +334,21 @@ fun PairingScreen(
                             if (pairingCode.isNotBlank()) {
                                 apiClient.pair(baseUrl, pairingCode, deviceName)
                                 apiClient.authenticate()
-                                statusMsg = "Dispositivo vinculado y autenticado correctamente."
+                                statusMsg = msgPairedOk
                                 pairingCode = ""
                                 onPaired()
                             } else if (isSettingsMode && baseUrl.isNotBlank()) {
                                 configStore.updateBaseUrl(baseUrl)
                                 apiClient.authenticate()
-                                statusMsg = "URL actualizada y clave hardware verificada."
+                                statusMsg = msgUrlUpdated
                                 onReconnect()
                             } else {
                                 isError = true
-                                statusMsg = "Introduce el código de vinculación obtenido por SSH."
+                                statusMsg = msgEnterCode
                             }
                         } catch (e: Exception) {
                             isError = true
-                            statusMsg = e.message ?: "Error de vinculación"
+                            statusMsg = e.message ?: msgPairError
                         } finally {
                             loading = false
                         }
@@ -354,7 +374,11 @@ fun PairingScreen(
                     Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(8.dp))
                     Text(
-                        text = if (isSettingsMode && pairingCode.isBlank()) "Guardar y reconectar" else "Vincular este móvil",
+                        text = if (isSettingsMode && pairingCode.isBlank()) {
+                            stringResource(DsR.string.btn_save_reconnect)
+                        } else {
+                            stringResource(DsR.string.btn_link_device)
+                        },
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -365,7 +389,7 @@ fun PairingScreen(
                 OutlinedTextField(
                     value = projectsRootInput,
                     onValueChange = { projectsRootInput = it },
-                    label = { Text("Ruta de proyectos en el servidor") },
+                    label = { Text(stringResource(DsR.string.label_projects_root_server)) },
                     placeholder = { Text("/path/to/projects") },
                     leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, contentDescription = null) },
                     singleLine = true,
@@ -378,7 +402,7 @@ fun PairingScreen(
                         if (projectsRootInput.isNotBlank()) {
                             onUpdateProjectsRoot(projectsRootInput.trim())
                             isError = false
-                            statusMsg = "Guardando ruta de proyectos…"
+                            statusMsg = msgSavingRoot
                         }
                     },
                     enabled = projectsRootInput.isNotBlank(),
@@ -386,7 +410,7 @@ fun PairingScreen(
                     shape = RoundedCornerShape(14.dp),
                     border = BorderStroke(1.dp, CopilotColors.AccentBlue.copy(alpha = 0.6f)),
                 ) {
-                    Text("Guardar ruta de proyectos", color = CopilotColors.AccentBlue)
+                    Text(stringResource(DsR.string.btn_save_projects_root), color = CopilotColors.AccentBlue)
                 }
                 OutlinedButton(
                     onClick = { onReconnect() },
@@ -394,7 +418,7 @@ fun PairingScreen(
                     shape = RoundedCornerShape(14.dp),
                     border = BorderStroke(1.dp, CopilotColors.BorderSubtle),
                 ) {
-                    Text("Probar conexión WebSocket", color = CopilotColors.TextPrimary)
+                    Text(stringResource(DsR.string.btn_test_ws), color = CopilotColors.TextPrimary)
                 }
             }
         }
@@ -441,13 +465,13 @@ fun ProjectsRootOnboardingScreen(
                     )
                 }
                 Text(
-                    text = "Carpeta de proyectos",
+                    text = stringResource(DsR.string.onboarding_projects_title),
                     color = CopilotColors.TextPrimary,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = "Elige el directorio base en tu servidor donde se guardan tus proyectos. Al crear uno nuevo se abrirá directamente ahí.",
+                    text = stringResource(DsR.string.onboarding_projects_subtitle),
                     color = CopilotColors.TextSecondary,
                     fontSize = 13.5.sp,
                 )
@@ -456,7 +480,7 @@ fun ProjectsRootOnboardingScreen(
             OutlinedTextField(
                 value = rootInput,
                 onValueChange = { rootInput = it },
-                label = { Text("Ruta predeterminada de proyectos") },
+                label = { Text(stringResource(DsR.string.label_default_projects_root)) },
                 placeholder = { Text("/path/to/projects") },
                 leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, contentDescription = null) },
                 singleLine = true,
@@ -474,7 +498,7 @@ fun ProjectsRootOnboardingScreen(
 
             if (suggestedFolders.isNotEmpty()) {
                 Text(
-                    text = "Carpetas detectadas en el servidor:",
+                    text = stringResource(DsR.string.label_detected_folders),
                     color = CopilotColors.TextSecondary,
                     fontSize = 12.5.sp,
                 )
@@ -547,7 +571,7 @@ fun ProjectsRootOnboardingScreen(
                     contentColor = Color.White,
                 ),
             ) {
-                Text("Guardar y empezar", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(DsR.string.btn_save_and_start), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }

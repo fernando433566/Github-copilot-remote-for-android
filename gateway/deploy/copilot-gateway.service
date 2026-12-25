@@ -1,0 +1,17 @@
+[Unit]
+Description=Copilot Remote Rust Gateway (localhost only for Cloudflare Tunnel)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/copilot-gateway serve --bind 127.0.0.1:8787
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=RUST_LOG=copilot_gateway=info,copilot_acp=info
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

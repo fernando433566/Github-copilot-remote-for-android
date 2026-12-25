@@ -1,0 +1,16 @@
+# Rust
+gateway/target/
+
+# Android / Gradle
+android/local.properties
+android/.gradle/
+android/.idea/
+android/**/build/
+*.iml
+*.keystore
+*.jks
+*.apk
+
+# Local reference screenshots (not part of repo)
+IMG_*.jpg
+Screenshot_*.png
